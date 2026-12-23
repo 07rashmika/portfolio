@@ -4,6 +4,7 @@ import { useCallback } from "react";
 import { coverImage } from "@/components/book/CoverFace";
 import { SpineFace } from "@/components/book/SpineFace";
 import { FULL_BOOK_HEIGHT, spineWidth } from "@/lib/shelf";
+import { preloadSounds } from "@/lib/sound";
 import type { Book } from "@/types/book";
 import { useLibrary } from "./Library";
 
@@ -21,9 +22,10 @@ export function BookSpine({ book, lean }: Props) {
   const rotate = lean ? LEAN_DEGREES : 0;
   const height = `calc(var(--book-max-h) * ${book.height})`;
 
-  // Fetch the cover picture just before it's needed, so the book doesn't fly out with a blank cover.
-  const preloadCover = () => {
+  // Fetch the cover picture and sounds just before they're needed, so the book doesn't fly out blank or silent.
+  const preload = () => {
     new Image().src = coverImage(book);
+    preloadSounds();
   };
 
   // The open-book animation starts from wherever this spine is on screen.
@@ -40,8 +42,8 @@ export function BookSpine({ book, lean }: Props) {
       type="button"
       aria-label={`Open ${book.title} book`}
       onClick={() => open(book)}
-      onPointerEnter={preloadCover}
-      onFocus={preloadCover}
+      onPointerEnter={preload}
+      onFocus={preload}
       className="book-spine group relative shrink-0 cursor-pointer rounded-[2px]"
       style={{
         width: `calc(var(--book-max-h) * var(--spine-scale) * ${spineWidth(book) / FULL_BOOK_HEIGHT})`,

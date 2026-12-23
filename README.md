@@ -211,7 +211,12 @@ A deep link to a later page opens on the contents and then riffles through to th
 
 Every page except the contents and the end page gets a running head (the chapter title, or "Chapter II" on a chapter's first page) and a page number. Content that doesn't fit is cut off, so keep pages short and split long content across several pages.
 
-### 4.4 Responsive behaviour
+### 4.4 Sound
+Taking a book, opening it, turning pages, closing it and putting it back each have a short recorded sound (`lib/sound.ts`, played with Web Audio). They load when the pointer or focus reaches a book, and never play before the visitor's first click or key press. The speaker button at the top left mutes them, and the choice is remembered.
+
+The files in `public/sounds/` are from [Kenney's RPG Audio](https://kenney.nl/assets/rpg-audio) pack (CC0).
+
+### 4.5 Responsive behaviour
 | Viewport | Shelf | Open book |
 |---|---|---|
 | ≥ 1024px | Wide cabinet, subtitle plaques on hover | **Two-page spread** |
@@ -222,14 +227,14 @@ Resizing between spread and single-page mode keeps you on the same page.
 
 Everything on the shelf is a multiple of one CSS variable in `app/globals.css`, `--book-max-h` (the height of the tallest book), so the cabinet picture, books and decorations always line up.
 
-### 4.5 Accessibility (built in from the start)
+### 4.6 Accessibility (built in from the start)
 - Each book is a `<button>` with `aria-label="Open Projects book"`. The open book is a native modal `<dialog>`, so the browser traps focus and makes the shelf behind it inert. `Esc`, the "Return to shelf" button, clicking the backdrop and the browser back button all close it, and focus returns to the spine.
 - Page changes are announced through an `aria-live="polite"` region ("Pages 4–5 of 7 — The Bookshelf Portfolio"). Pages that aren't showing are `inert`.
 - `prefers-reduced-motion`: the book fades in and out instead of flying, and pages change instantly instead of turning.
 - Text is real HTML, never a canvas or image, so it can be selected, searched, and translated.
 - The **Reading room** (`components/ReadingRoom.tsx`), below the shelf on the same page, has every book as plain, selectable text: one collapsible section per book, chapters and pages in order, and an "Open the book" link. It's for visitors who want the information quickly, and since it's rendered on the server, everything is in the page's HTML for search engines too. A "Prefer plain text?" link under the shelf and a skip link (the first thing Tab reaches) lead there.
 
-### 4.6 Single page and URL state
+### 4.7 Single page and URL state
 There is one route, `/`, and the open book and page are stored in the query string:
 
 ```
@@ -355,7 +360,7 @@ portfolio/
 - [x] Performance: the open book and animation library load separately (page JS 238 → 183 KB gzipped); shelf pictures are WebP, and covers load only when needed; the first screen fits from 1366×768 laptops to phones
 - [x] Realistic shelf: rendered cabinet, leather books, plant and candle (`art/`)
 - [ ] Lighthouse audit (aim for ≥ 90 in every category); run `npx lighthouse http://localhost:3000` against `npm run build && npm start`
-- [x] ~~Sound effects~~ (decided against)
+- [x] Sound effects: books sliding, opening, closing and pages turning, with a mute button
 
 ### Phase 6 — Optional: 3D scene with Three.js
 - [ ] `@react-three/fiber` + `@react-three/drei`, loaded with `next/dynamic({ ssr: false })` and only on capable devices
