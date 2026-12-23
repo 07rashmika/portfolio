@@ -1,6 +1,7 @@
 import { Bookshelf } from "@/components/library/Bookshelf";
 import { Library } from "@/components/library/Library";
 import { ReadingRoom } from "@/components/ReadingRoom";
+import { SoundToggle } from "@/components/SoundToggle";
 import { site } from "@/content/site";
 
 export default function Home() {
@@ -14,6 +15,8 @@ export default function Home() {
       </a>
 
       <section className="flex min-h-dvh w-full flex-col items-center justify-center gap-8 py-10 sm:py-14 lg:gap-6 lg:py-5">
+        <SoundToggle />
+
         <header className="relative text-center">
           <p className="font-display text-sm tracking-[0.3em] text-paper-shade uppercase">The bookshelf of</p>
           <h1 className="mt-2 font-display text-3xl tracking-widest text-brass-bright sm:text-5xl">{site.name}</h1>

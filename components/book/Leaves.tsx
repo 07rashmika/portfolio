@@ -3,6 +3,7 @@
 import { animate, motion, motionValue, useTransform, type MotionValue, type Transition } from "motion/react";
 import { useEffect, useImperativeHandle, useMemo, useRef } from "react";
 import type { Leaf as LeafData } from "@/lib/paginate";
+import { playSound } from "@/lib/sound";
 import { PageContent } from "./pages/PageContent";
 
 // Leaves are a fraction of a pixel apart, so the browser knows which one is on top.
@@ -10,6 +11,7 @@ const GAP = 0.4;
 const PAGE_TURN: Transition = { duration: 0.7, ease: [0.4, 0, 0.2, 1] };
 const RIFFLE: Transition = { duration: 0.5, ease: [0.4, 0, 0.2, 1] }; // each leaf when jumping several
 const RIFFLE_STAGGER = 0.08;
+const MAX_RIFFLE_SOUNDS = 6; // more pages than this at once is just noise
 const SNAP_BACK: Transition = { duration: 0.35, ease: "easeOut" };
 
 // Dragging this far (as a share of the page width) turns a leaf the whole way over.
@@ -89,6 +91,11 @@ export function Leaves({
     targets.current = next;
     // Turn in reading order: forwards from the first leaf, backwards from the last.
     if (moving.length > 0 && next[moving[0]] === 0) moving.reverse();
+
+    const pageSounds = reduceMotion ? Math.min(1, moving.length) : Math.min(MAX_RIFFLE_SOUNDS, moving.length);
+    for (let i = 0; i < pageSounds; i++) {
+      playSound("flip", { delay: i * RIFFLE_STAGGER, volume: moving.length === 1 ? 1 : 0.6 });
+    }
 
     moving.forEach((k, i) => {
       if (reduceMotion) angles[k].set(next[k]);

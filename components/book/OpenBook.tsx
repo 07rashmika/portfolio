@@ -20,6 +20,8 @@ import {
   type SpineBox,
   type Viewport,
 } from "@/lib/bookLayout";
+import { SoundToggle } from "@/components/SoundToggle";
+import { playSound } from "@/lib/sound";
 import type { Book } from "@/types/book";
 import { BookNav } from "./BookNav";
 import { CoverFace } from "./CoverFace";
@@ -117,10 +119,12 @@ export function OpenBook({
 
     if (animated) {
       const open = async () => {
+        playSound("take");
         animate(backdropRef.current!, { opacity: [0, 1] }, { duration: 0.4 });
         await movePose(closedPose(viewport, size), FLY);
         if (closingRef.current) return;
 
+        playSound("open");
         const lateInTurn = { duration: 0.3, delay: TURN.duration - 0.3 };
         await Promise.all([
           animate(coverAngle, -180, TURN),
@@ -134,6 +138,7 @@ export function OpenBook({
       };
       open();
     } else {
+      playSound("open");
       animate(dialog, { opacity: [0, 1] }, { duration: 0.2 });
     }
 
@@ -154,16 +159,19 @@ export function OpenBook({
     const spine = animated ? measureSpine() : null; // re-measure: the window may have changed
     const close = async () => {
       if (!spine) {
+        playSound("close");
         await animate(dialog, { opacity: 0 }, { duration: 0.2 });
         return;
       }
       animate(closeButtonRef.current!, { opacity: 0 }, { duration: 0.2 });
       animate(navRef.current!, { opacity: 0 }, { duration: 0.2 });
       animate(leftShadowRef.current!, { opacity: 0 }, { duration: 0.15 });
+      playSound("close", { delay: TURN.duration - 0.12 }); // as the cover lands
       leavesRef.current?.closeAll(TURN); // the turned pages close with the cover
       await Promise.all([animate(coverAngle, 0, TURN), animate(pose.x, closedPose(viewport, size).x, TURN)]);
 
       animate(backdropRef.current!, { opacity: 0 }, { duration: 0.45 });
+      playSound("place", { delay: FLY.duration - 0.2 }); // the flight slows down, so it looks landed a little early
       await movePose(shelfPose(spine, size), FLY);
     };
 
@@ -305,6 +313,8 @@ export function OpenBook({
           </motion.div>
         </motion.div>
       </div>
+
+      <SoundToggle />
 
       <button
         ref={closeButtonRef}
