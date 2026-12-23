@@ -1,6 +1,7 @@
 import type { Book } from "@/types/book";
 
-// Spine width in px at full size; scaled down on small screens by --spine-scale.
+// Spine widths are in px for a tallest book of FULL_BOOK_HEIGHT; the shelf scales them with --book-max-h.
+export const FULL_BOOK_HEIGHT = 240;
 const BASE_WIDTH = 38;
 const WIDTH_PER_PAGE = 4;
 export const MIN_SPINE_WIDTH = 42;

@@ -1,8 +1,9 @@
 "use client";
 
 import { useCallback } from "react";
+import { coverImage } from "@/components/book/CoverFace";
 import { SpineFace } from "@/components/book/SpineFace";
-import { spineWidth } from "@/lib/shelf";
+import { FULL_BOOK_HEIGHT, spineWidth } from "@/lib/shelf";
 import type { Book } from "@/types/book";
 import { useLibrary } from "./Library";
 
@@ -20,6 +21,11 @@ export function BookSpine({ book, lean }: Props) {
   const rotate = lean ? LEAN_DEGREES : 0;
   const height = `calc(var(--book-max-h) * ${book.height})`;
 
+  // Fetch the cover picture just before it's needed, so the book doesn't fly out with a blank cover.
+  const preloadCover = () => {
+    new Image().src = coverImage(book);
+  };
+
   // The open-book animation starts from wherever this spine is on screen.
   const spineRef = useCallback(
     (element: HTMLButtonElement | null) => (element ? registerSpine(book.id, element, rotate) : undefined),
@@ -34,9 +40,11 @@ export function BookSpine({ book, lean }: Props) {
       type="button"
       aria-label={`Open ${book.title} book`}
       onClick={() => open(book)}
-      className="book-spine group relative shrink-0 cursor-pointer rounded-t-[3px] shadow-[2px_0_4px_rgb(0_0_0/0.45)]"
+      onPointerEnter={preloadCover}
+      onFocus={preloadCover}
+      className="book-spine group relative shrink-0 cursor-pointer rounded-[2px]"
       style={{
-        width: `calc(${spineWidth(book)}px * var(--spine-scale))`,
+        width: `calc(var(--book-max-h) * var(--spine-scale) * ${spineWidth(book) / FULL_BOOK_HEIGHT})`,
         height,
         marginLeft: lean ? `calc(${height} * ${LEAN_OFFSET})` : undefined,
         backgroundColor: `var(--spine-${book.spineColor})`,
