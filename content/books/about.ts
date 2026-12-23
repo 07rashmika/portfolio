@@ -14,7 +14,7 @@ export const about: Book = {
       pages: [
         {
           kind: "text",
-          heading: "Your Name",
+          heading: "Rashmika De Silva",
           body: "Software Engineer.\n\nOne or two sentences about what you build and what you care about.",
         },
         {

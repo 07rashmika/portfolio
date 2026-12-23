@@ -1,6 +1,5 @@
 import type { Book } from "@/types/book";
 
-// TODO: replace the placeholder address and links with your own.
 export const contact: Book = {
   id: "contact",
   title: "Contact",
@@ -15,10 +14,10 @@ export const contact: Book = {
         {
           kind: "contact",
           heading: "Get in touch",
-          email: "you@example.com",
+          email: "rashmikadesilva07@gmail.com",
           links: [
-            { label: "GitHub", href: "https://github.com/your-username" },
-            { label: "LinkedIn", href: "https://www.linkedin.com/in/your-username" },
+            { label: "GitHub", href: "https://github.com/07rashmika" },
+            { label: "LinkedIn", href: "https://www.linkedin.com/in/rashmika-de-silva-a361611b1/" },
           ],
         },
       ],

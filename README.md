@@ -28,6 +28,7 @@ A single-page portfolio presented as a wooden bookshelf. Each section of the por
 | Page turning | **Custom CSS 3D page flip** (`transform-style: preserve-3d`, `rotateY`, `backface-visibility`), driven by Motion | Full control over styling, keyboard and accessibility. Fallback option: `react-pageflip` if you want a realistic curled-corner effect with less work |
 | Content | Typed data files (`content/books/*.ts`), MDX later if needed | Adding a project means adding an entry, with no component changes |
 | 3D (optional) | **React Three Fiber + drei** (Three.js), lazy-loaded | Only for the optional 3D shelf scene in Phase 6 |
+| Shelf artwork | Pictures rendered with **Blender** from CC0 scanned models and materials (`art/`) | Looks like a photo without sending a 3D engine to visitors |
 | Fonts | `next/font/google` | Self-hosted, no layout shift |
 | Deploy | Vercel | Zero config for Next.js |
 
@@ -91,9 +92,9 @@ Spine titles use `--brass` to look like gold foil stamping.
 | Small labels, code, tech tags | **IBM Plex Mono** — use sparingly | `font-mono` |
 
 ### Textures and details
-- Wood grain: the `.wood` class layers CSS `repeating-linear-gradient`s. It can be swapped for a tiling WebP texture later.
-- Paper: very light noise or a fibre texture at 4–6% opacity. Keep it subtle so text stays readable.
-- Lighting: a warm radial gradient (`#FFD9A0` at about 10% opacity) from the top-left, as if from a desk lamp, plus a vignette at the edges. This is already on `body`.
+- The cabinet, leather bindings, plant, candle and stacked books are **rendered pictures** in `public/images/shelf/`. `art/README.md` explains how to change and re-render them. Titles are real text on top, so changing a title needs no new picture. Each `spineColor` has one spine and one cover picture.
+- Paper: a faint tiling texture (`paper.webp`). Keep it subtle so text stays readable.
+- Wall and lighting: a plaster texture on `body` with a warm lamp glow from the top-left and a vignette. The renders are lit from the same side.
 - Shadows should be warm (`rgba(20, 10, 4, 0.5)`), never pure black. Use `shadow-warm`.
 - Optional **night mode**: same wood colours, darker overall, and a lamp glow that follows the cursor.
 
@@ -159,7 +160,7 @@ export type Book = {
 };
 ```
 
-Spine thickness isn't stored. `spineWidth()` in `lib/shelf.ts` calculates it from the page count (42–72px at full size).
+Spine thickness isn't stored. `spineWidth()` in `lib/shelf.ts` calculates it from the page count (42–72px for a 240px tall book).
 
 Pages are written as data in `content/books/*.ts`. **`content/shelf.ts`** decides where everything stands: each shelf is a row of books, decorations (`plant`, `candle`, `book-stack`) and `space` (an empty stretch that fills the leftover width), and a book can `lean` against the one on its left. `content/books/index.ts` builds the `books` list from the shelves, so a book can't exist without a place on the shelf. `content/shelf.test.ts` checks that no book is placed twice and that a leaning book has something to lean on.
 
@@ -178,7 +179,7 @@ Pages are written as data in `content/books/*.ts`. **`content/shelf.ts`** decide
 ### 4.1 Shelf (idle state)
 - Books stand on one or two shelves with small differences in height, thickness and tilt. One book may lean against another.
 - Decorations between books (a plant, candle, globe, bookends) make it look like a real shelf. These are decorative and hidden from screen readers.
-- **Hover/focus:** the book rises about 14px and grows slightly, with a small springy overshoot (a CSS transition, `.book-spine` in `globals.css`), its gold title brightens, and on desktop a small plaque with the book's subtitle appears above it. With reduced motion, the book only brightens.
+- **Hover/focus:** the book rises and grows slightly, with a small springy overshoot (a CSS transition, `.book-spine` in `globals.css`), its gold title brightens, and on desktop a small plaque with the book's subtitle appears above it. With reduced motion, the book only brightens.
 
 ### 4.2 Opening a book (≈ 1.15 s total)
 The open book is a real 3D box (`components/book/OpenBook.tsx`): a spine face, a page block, and a front cover hinged on the spine. Its transform origin is the middle of the spine, so it turns around its own spine like a book taken off a shelf. All positions come from `lib/bookLayout.ts`.
@@ -210,18 +211,16 @@ A deep link to a later page opens on the contents and then riffles through to th
 
 Every page except the contents and the end page gets a running head (the chapter title, or "Chapter II" on a chapter's first page) and a page number. Content that doesn't fit is cut off, so keep pages short and split long content across several pages.
 
-Not built yet: a soft page-rustle sound, muted by default, with a toggle (Phase 5).
-
 ### 4.4 Responsive behaviour
 | Viewport | Shelf | Open book |
 |---|---|---|
-| ≥ 1024px | Full bookshelf, two shelves, subtitle plaques on hover | **Two-page spread** |
-| 640–1023px | Same shelves, books ~13rem tall, spines at 90% width | Two-page spread, scaled down |
-| < 640px | Same shelves, books ~11rem tall, spines at 75% width, the book stack hidden; a shelf scrolls sideways if it ever gets too full | **Single page**, swipe or tap to turn |
+| ≥ 1024px | Wide cabinet, subtitle plaques on hover | **Two-page spread** |
+| 768–1023px | Same cabinet, scaled to the screen's width | Two-page spread, scaled down |
+| < 768px | Narrow cabinet, spines at 80% width, the book stack hidden | Two-page spread if the pages stay readable, otherwise a **single page**, swipe or tap to turn |
 
 Resizing between spread and single-page mode keeps you on the same page.
 
-Sizes come from two CSS variables in `app/globals.css`, `--book-max-h` and `--spine-scale`, which change at each breakpoint.
+Everything on the shelf is a multiple of one CSS variable in `app/globals.css`, `--book-max-h` (the height of the tallest book), so the cabinet picture, books and decorations always line up.
 
 ### 4.5 Accessibility (built in from the start)
 - Each book is a `<button>` with `aria-label="Open Projects book"`. The open book is a native modal `<dialog>`, so the browser traps focus and makes the shelf behind it inert. `Esc`, the "Return to shelf" button, clicking the backdrop and the browser back button all close it, and focus returns to the spine.
@@ -263,13 +262,16 @@ portfolio/
 │  ├─ opengraph-image.tsx    # link-preview image: your name beside the shelf
 │  ├─ icon.svg               # browser tab icon
 │  ├─ robots.ts, sitemap.ts
-├─ assets/fonts/             # TTFs for the link-preview image (OFL licensed)
+├─ art/                      # Blender scene and scripts that make the shelf pictures
+├─ assets/
+│  ├─ fonts/                 # TTFs for the link-preview image (OFL licensed)
+│  └─ og/                    # shelf and spine JPEGs for the link-preview image
 ├─ components/
 │  ├─ library/
 │  │  ├─ Library.tsx         # owns the open-book state and URL sync
-│  │  ├─ Bookshelf.tsx       # frame, planks, layout of books + decor
+│  │  ├─ Bookshelf.tsx       # the cabinet, layout of books + decor
 │  │  ├─ BookSpine.tsx       # a book on the shelf (hover, click)
-│  │  └─ Decor.tsx           # plant, candle, bookends (SVG)
+│  │  └─ Decor.tsx           # plant, candle, book stack
 │  ├─ book/
 │  │  ├─ BookOverlay.tsx     # loaded separately: AnimatePresence + OpenBook
 │  │  ├─ OpenBook.tsx        # dialog overlay, 3D book box, fly-in/out, keys
@@ -299,6 +301,7 @@ portfolio/
 │  └─ bookLayout.ts          # open-book size and poses (shelf, closed, open)
 ├─ types/book.ts
 ├─ public/
+│  ├─ images/shelf/          # rendered cabinet, spines, covers, decorations
 │  └─ images/projects/       # (when you add image pages)
 └─ README.md
 ```
@@ -349,7 +352,8 @@ portfolio/
 - [x] Reduced-motion, keyboard-only and screen-reader checks: focus order, skip link, heading structure, live page announcements
 - [x] Reading room below the shelf; metadata, link-preview image, sitemap, robots, tab icon
 - [x] Contact: email and social links only (decided against a form)
-- [x] Performance: the open book and animation library load separately (page JS 238 → 183 KB gzipped); no image textures; the first screen fits from 1366×768 laptops to phones
+- [x] Performance: the open book and animation library load separately (page JS 238 → 183 KB gzipped); shelf pictures are WebP, and covers load only when needed; the first screen fits from 1366×768 laptops to phones
+- [x] Realistic shelf: rendered cabinet, leather books, plant and candle (`art/`)
 - [ ] Lighthouse audit (aim for ≥ 90 in every category); run `npx lighthouse http://localhost:3000` against `npm run build && npm start`
 - [x] ~~Sound effects~~ (decided against)
 
@@ -394,6 +398,9 @@ Everything that's placeholder is marked `TODO`:
 3. **Images**: put them in `public/images/…` and add an `{ kind: "image", src: "/images/…", alt: "…" }` page.
 
 The site's address comes from `NEXT_PUBLIC_SITE_URL` if set, otherwise Vercel's production domain, otherwise `http://localhost:3000`.
+
+### Logos
+Logos appear by themselves next to known names in lists (`"React"`, `"Certificate · Coursera · 2025"`), project `stack` tags, and links to known sites (GitHub, LinkedIn, …). To add one, put its SVG in `public/images/logos/` and add a line to `lib/logos.ts`. They come from [Devicon](https://devicon.dev) (MIT) and [Simple Icons](https://simpleicons.org) (CC0); the logos are trademarks of their owners.
 
 ### Adding a new project
 1. Open `content/books/projects.ts`.

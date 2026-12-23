@@ -1,25 +1,22 @@
 import type { Book } from "@/types/book";
 
-/** The front cover: leather with a gold frame, title and subtitle. Fills its parent. */
+export const coverImage = (book: Book) => `/images/shelf/cover-${book.spineColor}.webp`;
+
+/** The front cover: rendered leather with a gold-tooled frame, and the title and subtitle as real text. Fills its parent. */
 export function CoverFace({ book }: { book: Book }) {
   return (
     <div
       className="cover-face absolute inset-0 overflow-hidden rounded-r-md"
-      style={{ backgroundColor: `var(--spine-${book.spineColor})` }}
+      style={{ backgroundColor: `var(--spine-${book.spineColor})`, backgroundImage: `url(${coverImage(book)})` }}
     >
-      <div aria-hidden className="cover-leather absolute inset-0" />
-      <div aria-hidden className="absolute inset-[6%] rounded-sm border-2 border-brass/70" />
-      <div aria-hidden className="absolute inset-[8%] rounded-sm border border-brass/40" />
-
-      <div className="relative flex h-full flex-col items-center justify-center px-[14%] text-center">
-        <span aria-hidden className="cover-ornament text-brass">
+      {/* the frame sits right of the hinge, so the text is centred on the frame, not the cover */}
+      <div className="relative flex h-full flex-col items-center justify-center pr-[17%] pl-[23%] text-center">
+        <span aria-hidden className="cover-ornament foil">
           ❦
         </span>
-        <h2 className="cover-title mt-[6%] font-display tracking-[0.12em] text-brass">{book.title}</h2>
-        <span aria-hidden className="mt-[5%] h-px w-1/3 bg-brass/70" />
-        {book.subtitle && (
-          <p className="cover-subtitle mt-[5%] font-heading italic text-brass-bright/85">{book.subtitle}</p>
-        )}
+        <h2 className="cover-title foil mt-[6%] font-display tracking-[0.08em]">{book.title}</h2>
+        <span aria-hidden className="mt-[5%] h-px w-1/3 bg-brass-bright/70" />
+        {book.subtitle && <p className="cover-subtitle foil mt-[5%] font-heading italic">{book.subtitle}</p>}
       </div>
     </div>
   );

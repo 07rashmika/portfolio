@@ -19,7 +19,7 @@ export const projects: Book = {
           year: "2026",
           summary: "This site: a portfolio presented as a wooden bookshelf, where each section is a book you can open.",
           stack: ["Next.js", "TypeScript", "Tailwind CSS", "Motion"],
-          links: [{ label: "Source", href: "https://github.com/your-username/portfolio" }],
+          links: [{ label: "Source", href: "https://github.com/07rashmika/portfolio" }],
         },
         {
           kind: "text",
